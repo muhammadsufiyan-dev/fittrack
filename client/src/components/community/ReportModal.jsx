@@ -25,12 +25,11 @@ function ReportModal({ target, info, title = 'Report', onClose }) {
       await reportContent({ ...target, reason, details: details.trim() })
 
       const label = flagReasons.find((item) => item.key === reason).label
-      const link = `${window.location.origin}${import.meta.env.BASE_URL}#/users/${info.id}`
       const lines = [
         `Reported: ${info.kind}`,
         `Member: ${info.who}`,
         info.text ? `Content: ${info.text.slice(0, 300)}` : '',
-        `Profile: ${link}`,
+        `Member ID: ${info.id}`,
         `Reason: ${label}`,
         details.trim() ? `Details: ${details.trim()}` : '',
       ]
