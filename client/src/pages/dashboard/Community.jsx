@@ -372,7 +372,13 @@ function Community() {
                           <button
                             type="button"
                             className="post-btn danger"
-                            onClick={() => setFlag({ target: { postId: post.id }, title: 'Report post' })}
+                            onClick={() =>
+                              setFlag({
+                                target: { postId: post.id },
+                                info: { kind: 'Post', id: post.author.id, who: post.author.name, text: `${post.title} - ${post.body}` },
+                                title: 'Report post',
+                              })
+                            }
                             aria-label="Report post"
                           >
                             <i className="bi bi-flag"></i>
@@ -417,7 +423,13 @@ function Community() {
                                       <button
                                         type="button"
                                         className="reply-tool"
-                                        onClick={() => setFlag({ target: { postId: post.id, replyId: item.id }, title: 'Report comment' })}
+                                        onClick={() =>
+                                          setFlag({
+                                            target: { postId: post.id, replyId: item.id },
+                                            info: { kind: 'Comment', id: item.author.id, who: item.author.name, text: item.text },
+                                            title: 'Report comment',
+                                          })
+                                        }
                                         aria-label="Report comment"
                                       >
                                         <i className="bi bi-flag"></i>
@@ -563,7 +575,7 @@ function Community() {
         </Modal>
       )}
 
-      {flag && <ReportModal target={flag.target} title={flag.title} onClose={() => setFlag(null)} />}
+      {flag && <ReportModal target={flag.target} info={flag.info} title={flag.title} onClose={() => setFlag(null)} />}
     </>
   )
 }

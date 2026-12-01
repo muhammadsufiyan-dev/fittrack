@@ -172,7 +172,14 @@ function UserProfile() {
         </div>
       </div>
 
-      {report && <ReportModal target={{ userId: member.id }} title="Report member" onClose={() => setReport(false)} />}
+      {report && (
+        <ReportModal
+          target={{ userId: member.id }}
+          info={{ kind: 'Member', id: member.id, who: member.name, text: '' }}
+          title="Report member"
+          onClose={() => setReport(false)}
+        />
+      )}
     </>
   )
 }

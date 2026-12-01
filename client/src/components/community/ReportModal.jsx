@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import Modal from '../ui/Modal'
+import useAuth from '../../hooks/useAuth'
 import { flagReasons, reportContent } from '../../services/communityService'
+import { sendToFormspree } from '../../services/supportService'
+import Modal from '../ui/Modal'
 
-function ReportModal({ target, title = 'Report', onClose }) {
+function ReportModal({ target, info, title = 'Report', onClose }) {
+  const { user } = useAuth()
   const [reason, setReason] = useState('')
   const [details, setDetails] = useState('')
   const [error, setError] = useState('')
@@ -20,6 +23,25 @@ function ReportModal({ target, title = 'Report', onClose }) {
     setError('')
     try {
       await reportContent({ ...target, reason, details: details.trim() })
+
+      const label = flagReasons.find((item) => item.key === reason).label
+      const link = `${window.location.origin}${import.meta.env.BASE_URL}#/users/${info.id}`
+      const lines = [
+        `Reported: ${info.kind}`,
+        `Member: ${info.who}`,
+        info.text ? `Content: ${info.text.slice(0, 300)}` : '',
+        `Profile: ${link}`,
+        `Reason: ${label}`,
+        details.trim() ? `Details: ${details.trim()}` : '',
+      ]
+      await sendToFormspree({
+        name: user.name,
+        email: user.email,
+        type: 'report',
+        topic: `${info.kind} by ${info.who}`,
+        message: lines.filter(Boolean).join('\n'),
+        _subject: `FitTrack report: ${info.kind} by ${info.who}`,
+      })
       setSent(true)
     } catch (err) {
       setError(err.message)
