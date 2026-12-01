@@ -1,4 +1,4 @@
-﻿import Post, { topics } from '../models/Post.js'
+import Post, { topics } from '../models/Post.js'
 import User from '../models/User.js'
 import AppError from '../utils/AppError.js'
 import asyncHandler from '../utils/asyncHandler.js'
@@ -81,6 +81,21 @@ export const addReply = asyncHandler(async (req, res) => {
   )
   if (!post) throw new AppError('Post not found', 404)
   res.status(201).json(await respond(post, req.user.id))
+})
+
+export const deleteReply = asyncHandler(async (req, res) => {
+  const post = await Post.findById(req.params.id)
+  if (!post) throw new AppError('Post not found', 404)
+
+  const reply = post.replies.id(req.params.replyId)
+  if (!reply) throw new AppError('Reply not found', 404)
+
+  const isWriter = String(reply.author) === req.user.id
+  const isOwner = String(post.author) === req.user.id
+  if (!isWriter && !isOwner) throw new AppError('You cannot delete this reply', 403)
+
+  await Post.updateOne({ _id: post._id }, { $pull: { replies: { _id: reply._id } } })
+  res.status(204).end()
 })
 
 export const deletePost = asyncHandler(async (req, res) => {

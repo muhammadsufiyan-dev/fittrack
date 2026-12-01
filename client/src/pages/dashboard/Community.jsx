@@ -1,5 +1,6 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ReportModal from '../../components/community/ReportModal'
 import Avatar from '../../components/ui/Avatar'
 import EmptyState from '../../components/ui/EmptyState'
 import FormGroup from '../../components/ui/FormGroup'
@@ -12,6 +13,7 @@ import {
   addPost,
   addReply,
   deletePost,
+  deleteReply,
   follow,
   getFollowerCount,
   getFollowers,
@@ -122,13 +124,16 @@ function Community() {
   const [openId, setOpenId] = useState(null)
   const [reply, setReply] = useState('')
   const [modal, setModal] = useState(false)
+  const [flag, setFlag] = useState(null)
+
+  const refreshPosts = async () => setPosts(await getPosts())
 
   const load = async () => {
-    await loadSocial()
+    const [, list, counts, leaders] = await Promise.all([loadSocial(), getPosts(), getStats(), getTopContributors()])
     setFollowing(getFollowingIds())
-    setPosts(await getPosts())
-    setStats(await getStats())
-    setTop(await getTopContributors())
+    setPosts(list)
+    setStats(counts)
+    setTop(leaders)
   }
 
   useEffect(() => {
@@ -152,8 +157,29 @@ function Community() {
   }
 
   const handleLike = async (postId) => {
-    await toggleLike(postId)
-    load()
+    setPosts(
+      posts.map((post) =>
+        post.id !== postId
+          ? post
+          : {
+              ...post,
+              liked: !post.liked,
+              likes: post.liked ? post.likes.filter((id) => id !== user.id) : [...post.likes, user.id],
+            }
+      )
+    )
+    try {
+      await toggleLike(postId)
+    } finally {
+      refreshPosts()
+    }
+  }
+
+  const handleDeleteReply = async (post, item) => {
+    if (await confirm({ title: 'Delete comment?', message: 'This comment will be removed.' })) {
+      await deleteReply(post.id, item.id)
+      load()
+    }
   }
 
   const handleDelete = async (post) => {
@@ -341,7 +367,17 @@ function Community() {
                         {post.replies.length}
                       </button>
                       {post.authorId !== user.id && (
-                        <span className="ms-auto">{followButton(post.authorId)}</span>
+                        <span className="ms-auto post-side">
+                          {followButton(post.authorId)}
+                          <button
+                            type="button"
+                            className="post-btn danger"
+                            onClick={() => setFlag({ target: { postId: post.id }, title: 'Report post' })}
+                            aria-label="Report post"
+                          >
+                            <i className="bi bi-flag"></i>
+                          </button>
+                        </span>
                       )}
                       {post.authorId === user.id && (
                         <button type="button" className="post-btn danger ms-auto" onClick={() => handleDelete(post)} aria-label="Delete post">
@@ -352,16 +388,58 @@ function Community() {
 
                     {isOpen && (
                       <div className="post-replies">
-                        {post.replies.map((item) => (
-                          <div className="reply-row" key={item.id}>
-                            <Avatar user={item.author} className="avatar member-avatar small" />
-                            <div className="reply-bubble">
-                              <strong>{item.author.id === user.id ? 'You' : item.author.name}</strong>
-                              <small>{ago(item.at)}</small>
-                              <p>{item.text}</p>
+                        {post.replies.map((item) => {
+                          const known = Boolean(item.author.id)
+                          const name = item.author.id === user.id ? 'You' : item.author.name
+                          const canDelete = post.authorId === user.id || item.authorId === user.id
+
+                          return (
+                            <div className="reply-row" key={item.id}>
+                              {known ? (
+                                <Link to={`/users/${item.author.id}`} aria-label={`${item.author.name} profile`}>
+                                  <Avatar user={item.author} className="avatar member-avatar small" />
+                                </Link>
+                              ) : (
+                                <Avatar user={item.author} className="avatar member-avatar small" />
+                              )}
+                              <div className="reply-bubble">
+                                <div className="reply-top">
+                                  {known ? (
+                                    <Link to={`/users/${item.author.id}`} className="post-author">
+                                      {name}
+                                    </Link>
+                                  ) : (
+                                    <strong>{name}</strong>
+                                  )}
+                                  <small>{ago(item.at)}</small>
+                                  <span className="reply-tools">
+                                    {item.authorId !== user.id && (
+                                      <button
+                                        type="button"
+                                        className="reply-tool"
+                                        onClick={() => setFlag({ target: { postId: post.id, replyId: item.id }, title: 'Report comment' })}
+                                        aria-label="Report comment"
+                                      >
+                                        <i className="bi bi-flag"></i>
+                                      </button>
+                                    )}
+                                    {canDelete && (
+                                      <button
+                                        type="button"
+                                        className="reply-tool danger"
+                                        onClick={() => handleDeleteReply(post, item)}
+                                        aria-label="Delete comment"
+                                      >
+                                        <i className="bi bi-trash3"></i>
+                                      </button>
+                                    )}
+                                  </span>
+                                </div>
+                                <p>{item.text}</p>
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          )
+                        })}
 
                         <form className="reply-form" onSubmit={(event) => handleReply(event, post.id)}>
                           <input
@@ -484,6 +562,8 @@ function Community() {
           <PostForm onSubmit={handlePost} onCancel={() => setModal(false)} />
         </Modal>
       )}
+
+      {flag && <ReportModal target={flag.target} title={flag.title} onClose={() => setFlag(null)} />}
     </>
   )
 }

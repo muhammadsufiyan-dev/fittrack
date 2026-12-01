@@ -1,0 +1,61 @@
+.reply-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reply-tools {
+  display: flex;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+
+.reply-tool {
+  padding: 0 0.3rem;
+  border: 0;
+  background: transparent;
+  color: var(--ft-muted);
+  font-size: 0.85rem;
+  transition: color 0.2s ease;
+}
+
+.reply-tool:hover {
+  color: var(--ft-primary);
+}
+
+.reply-tool.danger:hover {
+  color: #ef4444;
+}
+
+.post-side {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.report-reasons {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.report-reason {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--ft-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.report-reason:hover,
+.report-reason.active {
+  border-color: var(--ft-primary);
+  background: rgba(20, 184, 166, 0.1);
+}
+
+.report-done {
+  font-size: 2.6rem;
+  color: var(--ft-primary);
+}

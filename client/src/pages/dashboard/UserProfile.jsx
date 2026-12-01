@@ -1,5 +1,6 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import ReportModal from '../../components/community/ReportModal'
 import Avatar from '../../components/ui/Avatar'
 import EmptyState from '../../components/ui/EmptyState'
 import PageHeader from '../../components/ui/PageHeader'
@@ -17,6 +18,7 @@ function UserProfile() {
   const [following, setFollowing] = useState(() => isFollowing(id))
   const [data, setData] = useState(null)
   const [member, setMember] = useState(undefined)
+  const [report, setReport] = useState(false)
   const isMe = member && member.id === user.id
 
   const load = () => {
@@ -106,10 +108,15 @@ function UserProfile() {
                   <i className="bi bi-pencil me-1"></i>Edit my profile
                 </Link>
               ) : (
-                <button type="button" className={`btn w-100 ${following ? 'btn-outline-secondary' : 'btn-primary'}`} onClick={toggleFollow}>
-                  <i className={`bi ${following ? 'bi-person-check' : 'bi-person-plus'} me-1`}></i>
-                  {following ? 'Following' : 'Follow'}
-                </button>
+                <>
+                  <button type="button" className={`btn w-100 ${following ? 'btn-outline-secondary' : 'btn-primary'}`} onClick={toggleFollow}>
+                    <i className={`bi ${following ? 'bi-person-check' : 'bi-person-plus'} me-1`}></i>
+                    {following ? 'Following' : 'Follow'}
+                  </button>
+                  <button type="button" className="btn btn-sm btn-link text-secondary w-100 mt-2" onClick={() => setReport(true)}>
+                    <i className="bi bi-flag me-1"></i>Report this member
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -164,6 +171,8 @@ function UserProfile() {
           )}
         </div>
       </div>
+
+      {report && <ReportModal target={{ userId: member.id }} title="Report member" onClose={() => setReport(false)} />}
     </>
   )
 }

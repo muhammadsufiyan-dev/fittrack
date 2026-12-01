@@ -1,4 +1,4 @@
-﻿import { api } from './api'
+import { api } from './api'
 import { getCurrentUser } from './authService'
 
 export const topics = [
@@ -47,6 +47,22 @@ export const addReply = async (postId, text) => {
 
 export const toggleLike = async (postId) => {
   await api.post(`/community/posts/${postId}/like`)
+}
+
+export const deleteReply = async (postId, replyId) => {
+  await api.remove(`/community/posts/${postId}/replies/${replyId}`)
+}
+
+export const flagReasons = [
+  { key: 'spam', label: 'Spam or advertising' },
+  { key: 'abuse', label: 'Abuse or harassment' },
+  { key: 'inappropriate', label: 'Inappropriate content' },
+  { key: 'misleading', label: 'False or harmful advice' },
+  { key: 'other', label: 'Something else' },
+]
+
+export const reportContent = async (data) => {
+  await api.post('/community/flags', data)
 }
 
 export const deletePost = async (postId) => {

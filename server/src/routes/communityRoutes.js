@@ -1,6 +1,7 @@
-﻿import { Router } from 'express'
+import { Router } from 'express'
 import { follow, getAlerts, getCommunityStats, getContributors, getFollowers, getFollowing, getMemberStats, getPeople, unfollow } from '../controllers/memberController.js'
-import { addReply, createPost, deletePost, listPosts, toggleLike } from '../controllers/postController.js'
+import { createFlag } from '../controllers/flagController.js'
+import { addReply, createPost, deletePost, deleteReply, listPosts, toggleLike } from '../controllers/postController.js'
 import protect from '../middleware/auth.js'
 
 const router = Router()
@@ -9,7 +10,9 @@ router.use(protect)
 router.route('/posts').get(listPosts).post(createPost)
 router.post('/posts/:id/like', toggleLike)
 router.post('/posts/:id/replies', addReply)
+router.delete('/posts/:id/replies/:replyId', deleteReply)
 router.delete('/posts/:id', deletePost)
+router.post('/flags', createFlag)
 router.get('/people', getPeople)
 router.get('/stats', getCommunityStats)
 router.get('/contributors', getContributors)
